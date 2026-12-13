@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>巨蛋建築師｜國中數學看台規劃遊戲</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --gold: #fbbf24;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.15);
+      --ok-bg: rgba(16, 185, 129, 0.15);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* 嚴格保證所有文字 >= 16px 且所有按鈕 >= 56px */
+    body, p, span, div, label, li, td, th, input, select {
+      font-size: 16px;
+    }
+
+    h1 {
+      font-size: 21px;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin: 0 0 10px 0;
+      line-height: 1.35;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 0 0 8px 0;
+      line-height: 1.35;
+    }
+
+    button {
+      min-height: 56px;
+      padding: 12px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      line-height: 1.35;
+      word-break: break-word;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: #92400e;
+      border-color: var(--gold);
+      color: #fef3c7;
+    }
+
+    .btn-active {
+      background: #1d4ed8;
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      width: 100%;
+    }
+
+    .topbar-title {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .topbar-sub {
+      color: var(--primary);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      word-break: break-word;
+    }
+
+    .stat-value.ok {
+      color: var(--accent);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.over {
+      background: var(--danger);
+    }
+
+    .stepper-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stepper-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stepper-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 8px;
+    }
+
+    .stepper-controls {
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr) 60px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stepper-readout {
+      min-height: 56px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .alert-banner {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      border: 1px solid var(--danger);
+      background: var(--danger-bg);
+      color: #fecaca;
+      word-break: break-word;
+    }
+
+    .alert-banner.ok {
+      border-color: var(--accent);
+      background: var(--ok-bg);
+      color: #a7f3d0;
+    }
+
+    /* 座位格子圖視覺區（手機 360px 雙層無擠壓排版） */
+    .stadium-canvas {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .field-diamond {
+      background: radial-gradient(circle at 50% 100%, #15803d 0%, #14532d 70%, #0f172a 100%);
+      border: 2px solid #22c55e;
+      border-radius: 12px 12px 36px 36px;
+      padding: 8px;
+      text-align: center;
+      color: #dcfce7;
+      font-weight: 700;
+    }
+
+    .seat-rows-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .seat-row-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .seat-row-visual.selected {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .seat-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 8px;
+      width: 100%;
+    }
+
+    .row-tag {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .row-price-tag {
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .cells-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .cell-seat {
+      width: 10px;
+      height: 13px;
+      border-radius: 3px;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .cell-seat.tier-top {
+      background: #fbbf24;
+    }
+
+    .cell-seat.tier-high {
+      background: #fb923c;
+    }
+
+    .cell-seat.tier-mid {
+      background: #38bdf8;
+    }
+
+    .cell-seat.tier-base {
+      background: #34d399;
+    }
+
+    .cell-aisle {
+      width: 10px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px dashed #94a3b8;
+      background: repeating-linear-gradient(
+        45deg,
+        #1e293b,
+        #1e293b 2px,
+        #334155 2px,
+        #334155 4px
+      );
+      flex-shrink: 0;
+    }
+
+    .formula-box {
+      background: #0f172a;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      word-break: break-word;
+    }
+
+    .formula-step {
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .formula-step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      z-index: 100;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: auto 0;
+      overflow-x: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .zone-result-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .kv-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2px 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+      padding-bottom: 6px;
+      width: 100%;
+    }
+
+    .kv-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .kv-label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .kv-val {
+      text-align: right;
+      word-break: break-word;
+      max-width: 100%;
+      margin-left: auto;
+    }
+
+    .test-banner {
+      background: #064e3b;
+      border: 2px solid #10b981;
+      border-radius: 14px;
+      padding: 12px;
+      color: #ecfdf5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 隱藏測試模式輸出區 (?test=max / ?test=small) -->
+    <div id="testSuiteBanner" class="test-banner hidden"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>🏟️ 巨蛋建築師</h1>
+        <span class="topbar-sub" id="headerSubtitle">載入中...</span>
+      </div>
+      <button type="button" id="btnOpenRules" aria-label="開啟規則說明">📖 規則</button>
+    </header>
+
+    <!-- 場地與難度切換 -->
+    <section class="card">
+      <h2>1. 選擇球場與挑戰難度</h2>
+      <div class="grid-2" style="margin-bottom: 8px;">
+        <button type="button" id="btnStadiumDome">🏟️ 台北大巨蛋<br>（室內・820格）</button>
+        <button type="button" id="btnStadiumOutdoor">⚾ 台中洲際球場<br>（室外・470格）</button>
+      </div>
+      <div class="grid-3">
+        <button type="button" id="btnDiffElem">國小版<br>（單區）</button>
+        <button type="button" id="btnDiffJunior">國中版<br>（三區）</button>
+        <button type="button" id="btnDiffAdv">進階版<br>（五區）</button>
+      </div>
+      <div id="bestRecordBox" style="margin-top: 10px; color: var(--gold); font-weight: 700;">
+        🏆 本模式歷史最佳紀錄：尚無紀錄
+      </div>
+    </section>
+
+    <!-- 全場空間與票房總覽儀表板 -->
+    <section class="card">
+      <div class="stat-strip">
+        <div class="stat-box">
+          <span class="stat-label" id="lblTotalRevenue">預估滿場總票房</span>
+          <span class="stat-value" id="valTotalRevenue">$0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">總座位數（約現實席次）</span>
+          <span class="stat-value ok" id="valTotalSeats">0 席</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-weight: 700;">
+          <span>全場網格空間上限</span>
+          <span id="valGridUsage">0 / 130 格</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="barGridUsage" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 進階版限定：預估次數控制 -->
+      <div id="advPreviewBox" class="hidden" style="margin-top: 10px;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 8px;">
+          <span style="color: var(--primary); font-weight: 700;">進階版票房試算次數</span>
+          <span id="valPreviewLeft" style="font-weight: 800; color: var(--gold);">剩餘 8 / 8 次</span>
+        </div>
+        <button type="button" id="btnTriggerPreview" class="btn-primary" style="width: 100%;">
+          🧮 消耗 1 次試算最新總票房
+        </button>
+      </div>
+
+      <div id="globalAlert" class="alert-banner ok" style="margin-top: 10px;">
+        ✅ 所有分區符合空間與票價上限規範
+      </div>
+    </section>
+
+    <!-- 分區切換器（國中版 3 區 / 進階版 5 區） -->
+    <section class="card" id="zoneSelectorCard">
+      <h2>2. 選擇規劃看台分區</h2>
+      <div class="grid-2" id="zoneTabsContainer"></div>
+    </section>
+
+    <!-- 當前分區參數調整器 -->
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+        <h2 id="currentZoneTitle" style="margin: 0;">本壘後方看台設計</h2>
+        <span class="tag-pill" id="zoneCapBadge">上限 130 格</span>
+      </div>
+      <div id="mirrorNotice" class="alert-banner ok hidden" style="margin-bottom: 10px;">
+        🪞 對稱設計：一壘側與三壘側自動鏡像相同（格數與票房皆 ×2 計算）
+      </div>
+      <div id="advLockedNotice" class="alert-banner hidden" style="margin-bottom: 10px;">
+        🔒 本局進階版已完工結算，參數已鎖定。若要重新挑戰請按下方「開啟新局」。
+      </div>
+
+      <!-- 參數 1：看台排數 n -->
+      <div class="stepper-row">
+        <div class="stepper-header">
+          <span id="lblRows" style="font-weight: 700;">看台排數（由前到後）</span>
+          <span id="hintRows" style="color: var(--text-muted);">上限 10 排</span>
+        </div>
+        <div class="stepper-controls">
+          <button type="button" id="btnRowsMinus" aria-label="減少排數">－</button>
+          <div class="stepper-readout" id="valRows">10 排</div>
+          <button type="button" id="btnRowsPlus" aria-label="增加排數">＋</button>
+        </div>
+      </div>
+
+      <!-- 參數 2：最前排座位數 a1 -->
+      <div class="stepper-row">
+        <div class="stepper-header">
+          <span id="lblFirstSeats" style="font-weight: 700;">第 1 排（最前排）座位數</span>
+          <span id="hintFirstSeats" style="color: var(--text-muted);">4 ~ 8 席</span>
+        </div>
+        <div class="stepper-controls">
+          <button type="button" id="btnA1Minus" aria-label="減少首排座位">－</button>
+          <div class="stepper-readout" id="valA1">8 席</div>
+          <button type="button" id="btnA1Plus" aria-label="增加首排座位">＋</button>
+        </div>
+      </div>
+
+      <!-- 參數 3：每排增加座位 d -->
+      <div class="stepper-row">
+        <div class="stepper-header">
+          <span id="lblDiff" style="font-weight: 700;">每排增加座位（公差 d）</span>
+          <span id="hintDiff" style="color: var(--text-muted);">0 ~ 3 席</span>
+        </div>
+        <div class="stepper-controls">
+          <button type="button" id="btnDiffMinus" aria-label="減少每排增加座位">－</button>
+          <div class="stepper-readout" id="valDiff">0 席</div>
+          <button type="button" id="btnDiffPlus" aria-label="增加每排增加座位">＋</button>
+        </div>
+      </div>
+
+      <!-- 參數 4：前排票價倍率 r -->
+      <div class="stepper-row">
+        <div class="stepper-header">
+          <span id="lblRatio" style="font-weight: 700;">前排票價倍率（公比 r）</span>
+          <span id="hintRatio" style="color: var(--gold);">1.05 ~ 1.20 倍</span>
+        </div>
+        <div class="stepper-controls">
+          <button type="button" id="btnRatioMinus" aria-label="降低倍率">－</button>
+          <div class="stepper-readout" id="valRatio">1.09 倍</div>
+          <button type="button" id="btnRatioPlus" aria-label="提高倍率">＋</button>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+          <button type="button" data-ratio="1.05" class="ratio-preset">1.05 倍（貴 0.5 成）</button>
+          <button type="button" data-ratio="1.10" class="ratio-preset">1.10 倍（貴 1 成）</button>
+          <button type="button" data-ratio="1.15" class="ratio-preset">1.15 倍（貴 1.5 成）</button>
+          <button type="button" data-ratio="1.20" class="ratio-preset">1.20 倍（貴 2 成）</button>
+        </div>
+      </div>
+
+      <div id="zoneAlert" class="alert-banner ok" style="margin-top: 10px;">
+        ✅ 本區最前排票價在上限內
+      </div>
+    </section>
+
+    <!-- 即時座位格子圖 -->
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+        <h2 style="margin: 0;">3. 即時座位格子圖</h2>
+        <span style="color: var(--text-muted);">🟨座位 ▨走道（每滿8席+1格）</span>
+      </div>
+
+      <div class="stadium-canvas">
+        <div class="field-diamond">⚾ 球場內野與本壘方向（越靠前排票價越高）</div>
+        <div id="selectedRowInspector" style="color: var(--gold); font-weight: 700; text-align: center;">
+          點擊任一排可檢視單排座位、走道與四捨五入票價
+        </div>
+        <div class="seat-rows-container" id="seatGridVisual"></div>
+      </div>
+    </section>
+
+    <!-- 一步步數學算式推演 -->
+    <section class="card">
+      <h2 id="formulaSectionTitle">4. 一步步數學算式推演</h2>
+      <div class="formula-box" id="formulaStepsContainer"></div>
+    </section>
+
+    <!-- 底部操作按鈕 -->
+    <section class="card">
+      <div class="grid-2">
+        <button type="button" id="btnResetZone">🔄 開啟新局</button>
+        <button type="button" id="btnSettle" class="btn-accent">🏁 完工結算</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 規則說明彈窗 -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="rulesTitle" style="margin: 0;">📖 巨蛋建築師：設計規範</h2>
+        <button type="button" id="btnCloseRulesTop">✕ 關閉</button>
+      </div>
+
+      <div class="formula-box" id="rulesModalBody"></div>
+
+      <button type="button" id="btnCloseRulesBottom" class="btn-primary" style="width: 100%;">我了解了，開始建築！</button>
+    </div>
+  </div>
+
+  <!-- 結算成績單彈窗 -->
+  <div class="modal-backdrop" id="settleModal" role="dialog" aria-modal="true" aria-labelledby="settleTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settleTitle" style="margin: 0;">🏆 巨蛋完工結算報告</h2>
+        <button type="button" id="btnCloseSettleTop">✕ 關閉</button>
+      </div>
+
+      <div id="settleSummaryBox" class="card" style="background: var(--surface-2);"></div>
+
+      <!-- 進階版最佳解差距分析 -->
+      <div id="optimalGapBox" class="formula-box hidden"></div>
+
+      <div>
+        <h3>各區詳細核算明細</h3>
+        <div id="settleZonesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <div class="grid-2" id="settleActionRow">
+        <button type="button" id="btnCopyReport" class="btn-gold">📋 複製戰績</button>
+        <button type="button" id="btnCloseSettleBottom" class="btn-primary">繼續調整</button>
+      </div>
+      <div id="copyFeedback" style="color: var(--accent); font-weight: 700; text-align: center;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================
+      // 1. 球場與分區核心資料定義（參考真實比例縮小 1:40）
+      //    預設配置刻意留洞（公差 d=0 平排、未使用滿空間、保守倍率），
+      //    預設票房約為理論最佳解的 62% ~ 69%，引導玩家思考取捨。
+      // =========================================================
+      const AISLE_INTERVAL = 8; // 每滿 8 席留 1 格走道
+      const SCALE_FACTOR = 40;  // 1 格 = 現實 40 席
+      const STORAGE_KEY = "dome_architect_best_v3";
+
+      const STADIUMS = {
+        dome: {
+          id: "dome",
+          name: "台北大巨蛋（室內巨蛋）",
+          shortName: "台北大巨蛋",
+          realRef: "約 40,000 席",
+          budgets: {
+            elementary: 130,
+            junior: 540,
+            advanced: 820
+          },
+          zones: {
+            home: {
+              id: "home",
+              name: "本壘後方",
+              mirror: 1,
+              basePrice: 1200,
+              maxFrontPrice: 3800,
+              minA1: 4,
+              maxA1: 8,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 10,
+              maxGrids: 130,
+              // 留洞預設：d=0 平排 8 席，僅用 90/130 格，票房 $145,856（最佳解 $232,438 的 62.8%）
+              defaultCfg: { rows: 10, a1: 8, d: 0, ratio: 1.09 }
+            },
+            base13: {
+              id: "base13",
+              name: "一／三壘側（雙側鏡像）",
+              mirror: 2,
+              basePrice: 800,
+              maxFrontPrice: 2600,
+              minA1: 6,
+              maxA1: 11,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 10,
+              maxGrids: 280,
+              // 留洞預設：d=0 平排 10 席、9 排，僅用 198/280 格，票房 $217,260（單區最佳 $339,406 的 64.0%）
+              defaultCfg: { rows: 9, a1: 10, d: 0, ratio: 1.10 }
+            },
+            outfield: {
+              id: "outfield",
+              name: "外野看台",
+              mirror: 1,
+              basePrice: 400,
+              maxFrontPrice: 1300,
+              minA1: 10,
+              maxA1: 16,
+              minD: 0,
+              maxD: 4,
+              minRows: 3,
+              maxRows: 10,
+              maxGrids: 260,
+              // 留洞預設：d=0 平排 15 席，僅用 160/260 格，票房 $95,610（單區最佳 $154,966 的 61.7%）
+              defaultCfg: { rows: 10, a1: 15, d: 0, ratio: 1.10 }
+            },
+            infield2f: {
+              id: "infield2f",
+              name: "內野二樓",
+              mirror: 1,
+              basePrice: 650,
+              maxFrontPrice: 2100,
+              minA1: 8,
+              maxA1: 13,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 9,
+              maxGrids: 180,
+              // 留洞預設：d=0 平排 12 席，僅用 117/180 格，票房 $105,936
+              defaultCfg: { rows: 9, a1: 12, d: 0, ratio: 1.10 }
+            },
+            outfield2f: {
+              id: "outfield2f",
+              name: "外野二樓",
+              mirror: 1,
+              basePrice: 300,
+              maxFrontPrice: 950,
+              minA1: 9,
+              maxA1: 12,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 9,
+              maxGrids: 150,
+              // 留洞預設：d=0 平排 10 席，僅用 99/150 格，票房 $40,740
+              defaultCfg: { rows: 9, a1: 10, d: 0, ratio: 1.10 }
+            }
+          }
+        },
+        outdoor: {
+          id: "outdoor",
+          name: "台中洲際球場（室外球場）",
+          shortName: "台中洲際球場",
+          realRef: "約 19,000 席",
+          budgets: {
+            elementary: 85,
+            junior: 330,
+            advanced: 470
+          },
+          zones: {
+            home: {
+              id: "home",
+              name: "本壘後方",
+              mirror: 1,
+              basePrice: 1000,
+              maxFrontPrice: 3200,
+              minA1: 4,
+              maxA1: 7,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 9,
+              maxGrids: 85,
+              // 留洞預設：d=0 平排 7 席，僅用 63/85 格，票房 $91,154（最佳解 $132,667 的 68.7%）
+              defaultCfg: { rows: 9, a1: 7, d: 0, ratio: 1.09 }
+            },
+            base13: {
+              id: "base13",
+              name: "一／三壘側（雙側鏡像）",
+              mirror: 2,
+              basePrice: 650,
+              maxFrontPrice: 2100,
+              minA1: 5,
+              maxA1: 9,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 9,
+              maxGrids: 170,
+              // 留洞預設：d=0 平排 7 席、8 排，僅用 112/170 格，票房 $100,366
+              defaultCfg: { rows: 8, a1: 7, d: 0, ratio: 1.09 }
+            },
+            outfield: {
+              id: "outfield",
+              name: "外野看台",
+              mirror: 1,
+              basePrice: 350,
+              maxFrontPrice: 1100,
+              minA1: 8,
+              maxA1: 12,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 9,
+              maxGrids: 150,
+              // 留洞預設：d=0 平排 11 席、8 排，僅用 96/150 格，票房 $48,433
+              defaultCfg: { rows: 8, a1: 11, d: 0, ratio: 1.09 }
+            },
+            infield2f: {
+              id: "infield2f",
+              name: "內野二樓",
+              mirror: 1,
+              basePrice: 500,
+              maxFrontPrice: 1600,
+              minA1: 6,
+              maxA1: 9,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 8,
+              maxGrids: 95,
+              // 留洞預設：d=0 平排 7 席、8 排，僅用 56/95 格，票房 $40,026
+              defaultCfg: { rows: 8, a1: 7, d: 0, ratio: 1.10 }
+            },
+            outfield2f: {
+              id: "outfield2f",
+              name: "外野二樓",
+              mirror: 1,
+              basePrice: 250,
+              maxFrontPrice: 800,
+              minA1: 6,
+              maxA1: 8,
+              minD: 0,
+              maxD: 3,
+              minRows: 3,
+              maxRows: 8,
+              maxGrids: 85,
+              // 留洞預設：d=0 平排 7 席、8 排，僅用 56/85 格，票房 $20,013
+              defaultCfg: { rows: 8, a1: 7, d: 0, ratio: 1.10 }
+            }
+          }
+        }
+      };
+
+      const DIFFICULTY_ZONES = {
+        elementary: ["home"],
+        junior: ["home", "base13", "outfield"],
+        advanced: ["home", "base13", "outfield", "infield2f", "outfield2f"]
+      };
+
+      const DIFFICULTY_LABELS = {
+        elementary: "國小版（單區・規律與間隔）",
+        junior: "國中版（三區・等差等比）",
+        advanced: "進階版（五區・極大化挑戰）"
+      };
+
+      // =========================================================
+      // 2. 遊戲狀態管理（分場地保存，切換難度不重置進階版限制）
+      // =========================================================
+      const urlParams = new URLSearchParams(window.location.search);
+      const testMode = urlParams.get("test"); // 'max' | 'small' | null
+
+      function cloneDefaultConfigs(stadiumId) {
+        const zMap = STADIUMS[stadiumId].zones;
+        const result = {};
+        Object.keys(zMap).forEach((zId) => {
+          result[zId] = Object.assign({}, zMap[zId].defaultCfg);
+        });
+        return result;
+      }
+
+      function createFreshStadiumSession(stadiumId) {
+        const configs = cloneDefaultConfigs(stadiumId);
+        const initAdv = evaluateStadium(stadiumId, "advanced", configs);
+        return {
+          configs,
+          advPreviewsRemaining: 8,
+          advCachedRevenue: initAdv.totalRevenue,
+          advCachedSeats: initAdv.totalSeats,
+          advNeedsRefresh: false,
+          advSettled: false
+        };
+      }
+
+      const state = {
+        stadiumId: "dome",
+        difficulty: testMode === "small" ? "elementary" : "junior",
+        activeZoneId: "home",
+        selectedRowIndex: 0,
+        sessions: {}
+      };
+
+      function getSession(stadiumId) {
+        if (!state.sessions[stadiumId]) {
+          state.sessions[stadiumId] = createFreshStadiumSession(stadiumId);
+        }
+        return state.sessions[stadiumId];
+      }
+
+      // =========================================================
+      // 3. 純函數數學引擎（等差數列、走道間隔、反向等比票價）
+      // =========================================================
+      function evaluateZone(zoneDef, cfg) {
+        const rows = [];
+        let singleSideSeats = 0;
+        let singleSideAisles = 0;
+        let singleSideRevenue = 0;
+
+        for (let k = 1; k <= cfg.rows; k++) {
+          const seats = cfg.a1 + (k - 1) * cfg.d;
+          const aisles = Math.floor(seats / AISLE_INTERVAL);
+          const grids = seats + aisles;
+          const rawPrice = zoneDef.basePrice * Math.pow(cfg.ratio, cfg.rows - k);
+          const price = Math.round(rawPrice);
+          const rowRevenue = seats * price;
+
+          singleSideSeats += seats;
+          singleSideAisles += aisles;
+          singleSideRevenue += rowRevenue;
+
+          rows.push({
+            k,
+            seats,
+            aisles,
+            grids,
+            price,
+            rowRevenue
+          });
+        }
+
+        const mirror = zoneDef.mirror || 1;
+        const totalSeats = singleSideSeats * mirror;
+        const totalAisles = singleSideAisles * mirror;
+        const totalGrids = (singleSideSeats + singleSideAisles) * mirror;
+        const totalRevenue = singleSideRevenue * mirror;
+        const frontPrice = rows[0].price;
+        const backPrice = rows[rows.length - 1].price;
+        const lastRowSeats = rows[rows.length - 1].seats;
+
+        const priceOverCap = frontPrice > zoneDef.maxFrontPrice;
+        const gridOverCap = totalGrids > zoneDef.maxGrids;
+
+        return {
+          zoneDef,
+          cfg,
+          rows,
+          mirror,
+          singleSideSeats,
+          singleSideAisles,
+          singleSideGrids: singleSideSeats + singleSideAisles,
+          singleSideRevenue,
+          totalSeats,
+          totalAisles,
+          totalGrids,
+          totalRevenue,
+          frontPrice,
+          backPrice,
+          lastRowSeats,
+          priceOverCap,
+          gridOverCap,
+          isValid: !priceOverCap && !gridOverCap
+        };
+      }
+
+      function evaluateStadium(stadiumId, difficulty, configs) {
+        const stadium = STADIUMS[stadiumId];
+        const activeZoneIds = DIFFICULTY_ZONES[difficulty];
+        const zoneBudget = stadium.budgets[difficulty];
+        const zoneResults = {};
+
+        let totalGrids = 0;
+        let totalSeats = 0;
+        let totalRevenue = 0;
+        let allZonesValid = true;
+
+        activeZoneIds.forEach((zId) => {
+          const res = evaluateZone(stadium.zones[zId], configs[zId]);
+          zoneResults[zId] = res;
+          totalGrids += res.totalGrids;
+          totalSeats += res.totalSeats;
+          totalRevenue += res.totalRevenue;
+          if (!res.isValid) {
+            allZonesValid = false;
+          }
+        });
+
+        const totalGridOverCap = totalGrids > zoneBudget;
+        const isAllValid = allZonesValid && !totalGridOverCap;
+
+        return {
+          stadium,
+          difficulty,
+          activeZoneIds,
+          zoneBudget,
+          zoneResults,
+          totalGrids,
+          totalSeats,
+          totalRevenue,
+          totalGridOverCap,
+          isAllValid
+        };
+      }
+
+      // =========================================================
+      // 4. 最佳解求解器（單區窮舉 + 多區動態規劃背包）
+      // =========================================================
+      function solveSingleZoneBest(zoneDef, customGridCap) {
+        const cap = customGridCap !== undefined ? customGridCap : zoneDef.maxGrids;
+        let best = null;
+        const ratios = [];
+        for (let rInt = 105; rInt <= 120; rInt += 1) {
+          ratios.push(Number((rInt / 100).toFixed(2)));
+        }
+
+        for (let rows = zoneDef.minRows; rows <= zoneDef.maxRows; rows++) {
+          for (let a1 = zoneDef.minA1; a1 <= zoneDef.maxA1; a1++) {
+            for (let d = zoneDef.minD; d <= zoneDef.maxD; d++) {
+              for (let i = 0; i < ratios.length; i++) {
+                const ratio = ratios[i];
+                const frontPrice = Math.round(zoneDef.basePrice * Math.pow(ratio, rows - 1));
+                if (frontPrice > zoneDef.maxFrontPrice) continue;
+
+                const ev = evaluateZone(zoneDef, { rows, a1, d, ratio });
+                if (ev.totalGrids > cap) continue;
+                if (!best || ev.totalRevenue > best.totalRevenue) {
+                  best = ev;
+                }
+              }
+            }
+          }
+        }
+        return best;
+      }
+
+      function solveMultiZoneOptimal(stadiumId, difficulty) {
+        const stadium = STADIUMS[stadiumId];
+        const activeZoneIds = DIFFICULTY_ZONES[difficulty];
+        const totalBudget = stadium.budgets[difficulty];
+
+        const ratios = [];
+        for (let rInt = 105; rInt <= 120; rInt += 1) {
+          ratios.push(Number((rInt / 100).toFixed(2)));
+        }
+
+        const zoneTables = activeZoneIds.map((zId) => {
+          const zoneDef = stadium.zones[zId];
+          const table = new Array(zoneDef.maxGrids + 1).fill(null);
+
+          for (let rows = zoneDef.minRows; rows <= zoneDef.maxRows; rows++) {
+            for (let a1 = zoneDef.minA1; a1 <= zoneDef.maxA1; a1++) {
+              for (let d = zoneDef.minD; d <= zoneDef.maxD; d++) {
+                for (let i = 0; i < ratios.length; i++) {
+                  const ratio = ratios[i];
+                  const frontPrice = Math.round(zoneDef.basePrice * Math.pow(ratio, rows - 1));
+                  if (frontPrice > zoneDef.maxFrontPrice) continue;
+
+                  const ev = evaluateZone(zoneDef, { rows, a1, d, ratio });
+                  const g = ev.totalGrids;
+                  if (g <= zoneDef.maxGrids) {
+                    if (!table[g] || ev.totalRevenue > table[g].totalRevenue) {
+                      table[g] = ev;
+                    }
+                  }
+                }
+              }
+            }
+          }
+          return { zId, zoneDef, table };
+        });
+
+        let dp = new Array(totalBudget + 1).fill(-1);
+        let choice = Array.from({ length: zoneTables.length }, () =>
+          new Array(totalBudget + 1).fill(-1)
+        );
+        dp[0] = 0;
+
+        zoneTables.forEach((zt, idx) => {
+          const nextDp = new Array(totalBudget + 1).fill(-1);
+          for (let used = 0; used <= totalBudget; used++) {
+            if (dp[used] < 0) continue;
+            for (let g = 0; g < zt.table.length; g++) {
+              const cand = zt.table[g];
+              if (!cand) continue;
+              if (used + g <= totalBudget) {
+                const val = dp[used] + cand.totalRevenue;
+                if (val > nextDp[used + g]) {
+                  nextDp[used + g] = val;
+                  choice[idx][used + g] = g;
+                }
+              }
+            }
+          }
+          dp = nextDp;
+        });
+
+        let maxRev = 0;
+        let bestUsed = 0;
+        for (let b = 0; b <= totalBudget; b++) {
+          if (dp[b] > maxRev) {
+            maxRev = dp[b];
+            bestUsed = b;
+          }
+        }
+
+        const bestConfigs = {};
+        let curBudget = bestUsed;
+        for (let idx = zoneTables.length - 1; idx >= 0; idx--) {
+          const g = choice[idx][curBudget];
+          const zt = zoneTables[idx];
+          bestConfigs[zt.zId] = zt.table[g].cfg;
+          curBudget -= g;
+        }
+
+        return {
+          maxRevenue: maxRev,
+          usedGrids: bestUsed,
+          totalBudget,
+          bestConfigs
+        };
+      }
+
+      // =========================================================
+      // 5. localStorage 最佳紀錄存取（僅正式完工結算時寫入）
+      // =========================================================
+      function loadBestRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveBestRecord(stadiumId, difficulty, revenue, seats) {
+        const records = loadBestRecords();
+        const key = `${stadiumId}_${difficulty}`;
+        const prev = records[key];
+        const isNewRecord = !prev || revenue > prev.revenue;
+        if (isNewRecord) {
+          records[key] = {
+            revenue,
+            seats,
+            date: new Date().toLocaleDateString("zh-TW")
+          };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          } catch (e) {
+            // 忽略無痕模式寫入限制
+          }
+        }
+        return { isNewRecord, best: records[key] };
+      }
+
+      // =========================================================
+      // 6. UI 渲染與互動邏輯
+      // =========================================================
+      const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("zh-TW");
+      const fmtNum = (n) => Math.round(n).toLocaleString("zh-TW");
+
+      function formatRatioGainLabel(ratio) {
+        const pct = Math.round((ratio - 1) * 100);
+        const cheng = (pct / 10).toFixed(pct % 10 === 0 ? 0 : 1);
+        return `貴 ${cheng} 成（${ratio.toFixed(2)} 倍）`;
+      }
+
+      function startNewRound() {
+        state.sessions[state.stadiumId] = createFreshStadiumSession(state.stadiumId);
+        const activeIds = DIFFICULTY_ZONES[state.difficulty];
+        if (!activeIds.includes(state.activeZoneId)) {
+          state.activeZoneId = activeIds[0];
+        }
+        state.selectedRowIndex = 0;
+        renderAll();
+      }
+
+      function onConfigChanged() {
+        const session = getSession(state.stadiumId);
+        if (state.difficulty === "advanced") {
+          session.advNeedsRefresh = true;
+        }
+        renderAll();
+      }
+
+      function renderRulesContent(isElementary) {
+        const box = document.getElementById("rulesModalBody");
+        if (isElementary) {
+          box.innerHTML = `
+            <div class="formula-step">
+              <strong>1. 球場參考與縮小比例</strong>
+              <p style="margin: 4px 0 0 0;">
+                參考<strong>台北大巨蛋</strong>（約 40,000 席）與<strong>台中洲際棒球場</strong>（約 19,000 席），遊戲以 <strong>1 格座位 ＝ 現實 40 席</strong> 等比例縮小，方便直接計算與配置看台。
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>2. 座位規律（每排多幾個）</strong>
+              <p style="margin: 4px 0 0 0;">
+                看台由最前面（第 1 排）往後面（第 n 排）排列，每往後 1 排固定多幾個座位：<br>
+                最後 1 排座位 ＝ 第 1 排 ＋ (排數 − 1) × 每排多幾個<br>
+                總座位數 ＝ (第 1 排 ＋ 最後 1 排) × 排數 ÷ 2
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>3. 走道間隔規則（間隔問題）</strong>
+              <p style="margin: 4px 0 0 0;">
+                為方便觀眾進出，<strong>每排每滿 8 席必須留 1 格走道</strong>（走道格數 ＝ 該排座位數 ÷ 8 的商，無條件捨去小數）。走道佔用格子但不計入票房，一排越寬走道成本越高。
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>4. 票價規律（每排貴幾成）</strong>
+              <p style="margin: 4px 0 0 0;">
+                最後排固定為基準票價，越靠近球場越貴！每往前 1 排票價貴幾成（乘以倍率 1.05～1.20 倍，例如 1.10 倍就是貴 1 成），<strong>每排單價先四捨五入取整數元</strong>再乘該排座位數。最前排票價不能超過上限！
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>5. 滿場計分規則</strong>
+              <p style="margin: 4px 0 0 0;">
+                全部座位以 100% 滿場計算，在不超過格子空間與前排票價上限的前提下，單場滿場總票房最高者獲勝！
+              </p>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="formula-step">
+              <strong>1. 球場參考與縮小比例</strong>
+              <p style="margin: 4px 0 0 0;">
+                參考<strong>台北大巨蛋</strong>（約 40,000 席）與<strong>台中洲際棒球場</strong>（約 19,000 席），遊戲以 <strong>1 格座位 ＝ 現實 40 席</strong> 等比例縮小，方便課堂計算與空間配置。
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>2. 座位規律（等差數列與等差級數）</strong>
+              <p style="margin: 4px 0 0 0;">
+                每區由前排（第 1 排）往後排（第 n 排）每排固定增加公差 d 席（d ≥ 0）：<br>
+                第 k 排座位 aₖ ＝ 首排 a₁ ＋ (k − 1) × d<br>
+                總座位 Sₙ ＝ 排數 n × (首排 a₁ ＋ 末排 aₙ) ÷ 2
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>3. 走道間隔規則（間隔問題）</strong>
+              <p style="margin: 4px 0 0 0;">
+                為符合消防疏散，<strong>每排每滿 8 席必須留 1 格走道</strong>（走道格數 ＝ 座位數 ÷ 8 的商，無條件捨去小數）。走道佔用看台格子但不計入票房，排面越寬走道成本越高。
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>4. 反向等比票價與上限護欄</strong>
+              <p style="margin: 4px 0 0 0;">
+                最後排固定為基準票價，每往前 1 排票價乘以公比 r（1.05～1.20 倍），<strong>每排單價先四捨五入至整數元</strong>再乘該排座位數。最前排票價不得超過該區上限，排數與公比必須取捨！
+              </p>
+            </div>
+            <div class="formula-step">
+              <strong>5. 分區上限、左右鏡像與進階版限制</strong>
+              <p style="margin: 4px 0 0 0;">
+                本壘後方單價最高但格子少；外野格子大但單價低；<strong>一／三壘側強制左右對稱</strong>，只需設定一側即自動鏡像雙倍計算。進階版限制票房試算次數（每場地 8 次），且完工結算後鎖定參數。
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      function renderAll() {
+        const stadium = STADIUMS[state.stadiumId];
+        const session = getSession(state.stadiumId);
+        const isElementary = state.difficulty === "elementary";
+        const isAdvanced = state.difficulty === "advanced";
+        const isAdvLocked = isAdvanced && session.advSettled;
+
+        const fullEval = evaluateStadium(state.stadiumId, state.difficulty, session.configs);
+        const curZoneEval = fullEval.zoneResults[state.activeZoneId];
+        const curZoneDef = stadium.zones[state.activeZoneId];
+        const curCfg = session.configs[state.activeZoneId];
+
+        // 同步更新規則彈窗語彙（國小版 vs 國中/進階版）
+        renderRulesContent(isElementary);
+
+        // 頂部副標題
+        document.getElementById("headerSubtitle").textContent =
+          `${stadium.shortName}｜${DIFFICULTY_LABELS[state.difficulty].split("（")[0]}`;
+
+        // 場地與難度按鈕狀態
+        document.getElementById("btnStadiumDome").className =
+          state.stadiumId === "dome" ? "btn-active" : "";
+        document.getElementById("btnStadiumOutdoor").className =
+          state.stadiumId === "outdoor" ? "btn-active" : "";
+        document.getElementById("btnDiffElem").className =
+          state.difficulty === "elementary" ? "btn-active" : "";
+        document.getElementById("btnDiffJunior").className =
+          state.difficulty === "junior" ? "btn-active" : "";
+        document.getElementById("btnDiffAdv").className =
+          state.difficulty === "advanced" ? "btn-active" : "";
+
+        // 歷史最佳紀錄
+        const records = loadBestRecords();
+        const rec = records[`${state.stadiumId}_${state.difficulty}`];
+        document.getElementById("bestRecordBox").textContent = rec
+          ? `🏆 本模式最佳紀錄：${fmtMoney(rec.revenue)}（${fmtNum(rec.seats)} 席）`
+          : "🏆 本模式歷史最佳紀錄：尚無紀錄（完工結算後寫入）";
+
+        // 總覽儀表板（進階版需消耗試算次數才更新總票房）
+        const advBox = document.getElementById("advPreviewBox");
+        if (isAdvanced) {
+          advBox.classList.remove("hidden");
+          document.getElementById("valPreviewLeft").textContent =
+            `剩餘 ${session.advPreviewsRemaining} / 8 次`;
+          const btnPrev = document.getElementById("btnTriggerPreview");
+          btnPrev.disabled = session.advPreviewsRemaining <= 0 || isAdvLocked;
+          if (isAdvLocked) {
+            btnPrev.textContent = "🔒 本局已完工結算並鎖定";
+          } else if (session.advPreviewsRemaining > 0) {
+            btnPrev.textContent = `🧮 消耗 1 次試算最新總票房（剩 ${session.advPreviewsRemaining} 次）`;
+          } else {
+            btnPrev.textContent = "🔒 試算次數已用完，請手算後直接完工結算";
+          }
+
+          document.getElementById("lblTotalRevenue").textContent = isAdvLocked
+            ? "最終完工結算票房"
+            : session.advNeedsRefresh
+              ? "上次試算票房（已修改）"
+              : "最新試算滿場票房";
+          document.getElementById("valTotalRevenue").textContent = fmtMoney(session.advCachedRevenue);
+          document.getElementById("valTotalSeats").textContent =
+            `${fmtNum(fullEval.totalSeats)} 席（約 ${fmtNum(fullEval.totalSeats * SCALE_FACTOR)} 現實席）`;
+        } else {
+          advBox.classList.add("hidden");
+          document.getElementById("lblTotalRevenue").textContent = "即時預估滿場總票房";
+          document.getElementById("valTotalRevenue").textContent = fmtMoney(fullEval.totalRevenue);
+          document.getElementById("valTotalSeats").textContent =
+            `${fmtNum(fullEval.totalSeats)} 席（約 ${fmtNum(fullEval.totalSeats * SCALE_FACTOR)} 現實席）`;
+        }
+
+        // 空間進度條
+        document.getElementById("valGridUsage").textContent =
+          `${fullEval.totalGrids} / ${fullEval.zoneBudget} 格`;
+        const pct = Math.min(100, Math.round((fullEval.totalGrids / fullEval.zoneBudget) * 100));
+        const bar = document.getElementById("barGridUsage");
+        bar.style.width = pct + "%";
+        bar.className = fullEval.totalGridOverCap ? "progress-fill over" : "progress-fill";
+
+        // 全場警示橫幅
+        const gAlert = document.getElementById("globalAlert");
+        const issues = [];
+        if (fullEval.totalGridOverCap) {
+          issues.push(`全場總格子超出上限（${fullEval.totalGrids} > ${fullEval.zoneBudget} 格）`);
+        }
+        fullEval.activeZoneIds.forEach((zId) => {
+          const zr = fullEval.zoneResults[zId];
+          if (zr.gridOverCap) {
+            issues.push(`${zr.zoneDef.name}超出單區上限（${zr.totalGrids} > ${zr.zoneDef.maxGrids} 格）`);
+          }
+          if (zr.priceOverCap) {
+            issues.push(`${zr.zoneDef.name}前排票價超標（${fmtMoney(zr.frontPrice)} > ${fmtMoney(zr.zoneDef.maxFrontPrice)}）`);
+          }
+        });
+
+        if (issues.length > 0) {
+          gAlert.className = "alert-banner";
+          gAlert.textContent = "⚠️ 建築違規：" + issues.join("；");
+        } else {
+          gAlert.className = "alert-banner ok";
+          gAlert.textContent = "✅ 所有分區符合空間與票價上限規範，可隨時完工結算";
+        }
+
+        // 分區選擇器（國小版隱藏多區切換）
+        const zoneCard = document.getElementById("zoneSelectorCard");
+        const tabsBox = document.getElementById("zoneTabsContainer");
+        if (isElementary) {
+          zoneCard.classList.add("hidden");
+        } else {
+          zoneCard.classList.remove("hidden");
+          tabsBox.innerHTML = "";
+          fullEval.activeZoneIds.forEach((zId) => {
+            const zr = fullEval.zoneResults[zId];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = zId === state.activeZoneId ? "btn-active" : "";
+            const warnMark = zr.isValid ? "" : "⚠️ ";
+            btn.innerHTML = `${warnMark}${zr.zoneDef.name}<br>（${zr.totalGrids}/${zr.zoneDef.maxGrids}格）`;
+            btn.addEventListener("click", () => {
+              state.activeZoneId = zId;
+              state.selectedRowIndex = 0;
+              renderAll();
+            });
+            tabsBox.appendChild(btn);
+          });
+        }
+
+        // 當前分區標題與鏡像提示
+        document.getElementById("currentZoneTitle").textContent = `${curZoneDef.name}設計`;
+        document.getElementById("zoneCapBadge").textContent =
+          `單區上限 ${curZoneDef.maxGrids} 格｜已用 ${curZoneEval.totalGrids} 格`;
+        const mirrorNotice = document.getElementById("mirrorNotice");
+        if (curZoneDef.mirror === 2) {
+          mirrorNotice.classList.remove("hidden");
+        } else {
+          mirrorNotice.classList.add("hidden");
+        }
+
+        // 進階版鎖定提示與按鈕停用控制
+        const advLockedNotice = document.getElementById("advLockedNotice");
+        if (isAdvLocked) {
+          advLockedNotice.classList.remove("hidden");
+        } else {
+          advLockedNotice.classList.add("hidden");
+        }
+
+        document.getElementById("btnRowsMinus").disabled = isAdvLocked || curCfg.rows <= curZoneDef.minRows;
+        document.getElementById("btnRowsPlus").disabled = isAdvLocked || curCfg.rows >= curZoneDef.maxRows;
+        document.getElementById("btnA1Minus").disabled = isAdvLocked || curCfg.a1 <= curZoneDef.minA1;
+        document.getElementById("btnA1Plus").disabled = isAdvLocked || curCfg.a1 >= curZoneDef.maxA1;
+        document.getElementById("btnDiffMinus").disabled = isAdvLocked || curCfg.d <= curZoneDef.minD;
+        document.getElementById("btnDiffPlus").disabled = isAdvLocked || curCfg.d >= curZoneDef.maxD;
+        document.getElementById("btnRatioMinus").disabled = isAdvLocked || curCfg.ratio <= 1.05;
+        document.getElementById("btnRatioPlus").disabled = isAdvLocked || curCfg.ratio >= 1.20;
+
+        // 國小版名詞過濾（嚴格不出現等差、等比、公差、公比、級數）
+        document.getElementById("lblRows").textContent = "看台排數（第 1 排在最前面）";
+        document.getElementById("hintRows").textContent = `${curZoneDef.minRows} ~ ${curZoneDef.maxRows} 排`;
+        document.getElementById("valRows").textContent = `${curCfg.rows} 排`;
+
+        document.getElementById("lblFirstSeats").textContent = "第 1 排（最前排）座位數";
+        document.getElementById("hintFirstSeats").textContent = `${curZoneDef.minA1} ~ ${curZoneDef.maxA1} 席`;
+        document.getElementById("valA1").textContent = `${curCfg.a1} 席`;
+
+        document.getElementById("lblDiff").textContent = isElementary
+          ? "每排多幾個座位（每往後 1 排）"
+          : "每排增加座位（公差 d）";
+        document.getElementById("hintDiff").textContent = `${curZoneDef.minD} ~ ${curZoneDef.maxD} 席`;
+        document.getElementById("valDiff").textContent = isElementary
+          ? `多 ${curCfg.d} 個`
+          : `${curCfg.d} 席`;
+
+        document.getElementById("lblRatio").textContent = isElementary
+          ? "每排貴幾成（每往前 1 排倍率）"
+          : "前排票價倍率（公比 r）";
+        document.getElementById("hintRatio").textContent =
+          `後排基準 ${fmtMoney(curZoneDef.basePrice)}｜前排上限 ${fmtMoney(curZoneDef.maxFrontPrice)}`;
+        document.getElementById("valRatio").textContent = isElementary
+          ? formatRatioGainLabel(curCfg.ratio)
+          : `${curCfg.ratio.toFixed(2)} 倍`;
+
+        // 更新倍率快捷按鈕文字與狀態
+        document.querySelectorAll(".ratio-preset").forEach((btn) => {
+          const val = Number(btn.getAttribute("data-ratio"));
+          btn.disabled = isAdvLocked;
+          btn.textContent = isElementary
+            ? formatRatioGainLabel(val)
+            : `${val.toFixed(2)} 倍（+${Math.round((val - 1) * 100)}%）`;
+          btn.className = Math.abs(val - curCfg.ratio) < 0.001 ? "ratio-preset btn-active" : "ratio-preset";
+        });
+
+        // 單區護欄狀態
+        const zAlert = document.getElementById("zoneAlert");
+        if (curZoneEval.priceOverCap) {
+          zAlert.className = "alert-banner";
+          zAlert.textContent =
+            `⚠️ 前排票價超標！目前第 1 排 ${fmtMoney(curZoneEval.frontPrice)}，超過本區上限 ${fmtMoney(curZoneDef.maxFrontPrice)}（請減少排數或降低倍率）`;
+        } else if (curZoneEval.gridOverCap) {
+          zAlert.className = "alert-banner";
+          zAlert.textContent =
+            `⚠️ 空間超標！本區佔用 ${curZoneEval.totalGrids} 格，超過單區上限 ${curZoneDef.maxGrids} 格`;
+        } else {
+          zAlert.className = "alert-banner ok";
+          zAlert.textContent =
+            `✅ 第 1 排票價 ${fmtMoney(curZoneEval.frontPrice)}（上限 ${fmtMoney(curZoneDef.maxFrontPrice)}）｜本區佔用 ${curZoneEval.totalGrids}/${curZoneDef.maxGrids} 格`;
+        }
+
+        // 渲染即時座位格子圖
+        renderSeatGrid(curZoneEval, isAdvanced && !isAdvLocked);
+
+        // 渲染一步步數學算式
+        renderFormulaSteps(curZoneEval, isElementary, isAdvanced && !isAdvLocked);
+      }
+
+      function renderSeatGrid(zoneEval, hideRevenueHint) {
+        const container = document.getElementById("seatGridVisual");
+        container.innerHTML = "";
+        const { rows, frontPrice, backPrice, mirror } = zoneEval;
+        const priceSpan = Math.max(1, frontPrice - backPrice);
+
+        if (state.selectedRowIndex >= rows.length) {
+          state.selectedRowIndex = 0;
+        }
+
+        const selRow = rows[state.selectedRowIndex];
+        const mirrorText = mirror === 2 ? "（單側資料，鏡像雙側合計 ×2）" : "";
+        const subTotalText = hideRevenueHint
+          ? "小計：請自行相乘計算"
+          : `小計 ${fmtMoney(selRow.rowRevenue)}`;
+
+        document.getElementById("selectedRowInspector").textContent =
+          `第 ${selRow.k} 排：${selRow.seats} 席 + ${selRow.aisles} 格走道 ＝ ${selRow.grids} 格｜單價 ${fmtMoney(selRow.price)}｜${subTotalText}${mirrorText}`;
+
+        rows.forEach((row, idx) => {
+          const rowEl = document.createElement("div");
+          rowEl.className = idx === state.selectedRowIndex ? "seat-row-visual selected" : "seat-row-visual";
+          rowEl.addEventListener("click", () => {
+            state.selectedRowIndex = idx;
+            renderAll();
+          });
+
+          // 上方資訊列（在 360px 寬度下完全不會擠壓）
+          const topBar = document.createElement("div");
+          topBar.className = "seat-row-top";
+
+          const tag = document.createElement("span");
+          tag.className = "row-tag";
+          tag.textContent = `第 ${row.k} 排（${row.seats} 席＋${row.aisles} 走道）`;
+
+          const priceTag = document.createElement("span");
+          priceTag.className = "row-price-tag";
+          priceTag.textContent = `${fmtMoney(row.price)} / 席`;
+
+          topBar.appendChild(tag);
+          topBar.appendChild(priceTag);
+
+          // 下方全寬格子軌
+          const track = document.createElement("div");
+          track.className = "cells-track";
+
+          const ratioPos = (row.price - backPrice) / priceSpan;
+          let tierClass = "tier-base";
+          if (ratioPos >= 0.75) tierClass = "tier-top";
+          else if (ratioPos >= 0.45) tierClass = "tier-high";
+          else if (ratioPos >= 0.2) tierClass = "tier-mid";
+
+          for (let s = 1; s <= row.seats; s++) {
+            const seatCell = document.createElement("span");
+            seatCell.className = `cell-seat ${tierClass}`;
+            track.appendChild(seatCell);
+
+            if (s % AISLE_INTERVAL === 0) {
+              const aisleCell = document.createElement("span");
+              aisleCell.className = "cell-aisle";
+              track.appendChild(aisleCell);
+            }
+          }
+
+          rowEl.appendChild(topBar);
+          rowEl.appendChild(track);
+          container.appendChild(rowEl);
+        });
+      }
+
+      function renderFormulaSteps(zEval, isElementary, hideAdvRevenue) {
+        const box = document.getElementById("formulaStepsContainer");
+        const { zoneDef, cfg, rows, mirror } = zEval;
+        const n = cfg.rows;
+        const a1 = cfg.a1;
+        const d = cfg.d;
+        const r = cfg.ratio;
+        const an = zEval.lastRowSeats;
+
+        document.getElementById("formulaSectionTitle").textContent = isElementary
+          ? "4. 一步步規律與間隔算式"
+          : "4. 一步步數列與票價算式";
+
+        const aisleBreakdown = rows
+          .map((row) => `第${row.k}排(${row.seats}席→${row.aisles}格)`)
+          .join("、");
+
+        const revBreakdown = rows
+          .map((row) => `${row.seats}×${row.price}`)
+          .join(" ＋ ");
+
+        if (isElementary) {
+          // 國小版：嚴禁出現等差、等比、公差、公比、級數等名詞
+          box.innerHTML = `
+            <div class="formula-step">
+              <strong>步驟 1｜找規律算總座位數（每排多 ${d} 個）</strong><br>
+              第 1 排有 ${a1} 席，每往後 1 排多 ${d} 個，第 ${n} 排有 ${a1} ＋ (${n} − 1) × ${d} ＝ <strong>${an} 席</strong>。<br>
+              全部 ${n} 排座位加起來：(${a1} ＋ ${an}) × ${n} ÷ 2 ＝ <strong>${zEval.singleSideSeats} 席</strong>。
+            </div>
+            <div class="formula-step">
+              <strong>步驟 2｜間隔問題算走道格數</strong><br>
+              規則：每滿 ${AISLE_INTERVAL} 席要留 1 格走道（走道不賣票）。<br>
+              各排走道：${aisleBreakdown}，合計 <strong>${zEval.singleSideAisles} 格走道</strong>。<br>
+              本區總佔用空間：${zEval.singleSideSeats} 席 ＋ ${zEval.singleSideAisles} 格走道 ＝ <strong>${zEval.totalGrids} 格</strong>。
+            </div>
+            <div class="formula-step">
+              <strong>步驟 3｜算各排票價與滿場總票房（四捨五入整數元）</strong><br>
+              最後第 ${n} 排票價為 ${zoneDef.basePrice} 元，每往前 1 排${formatRatioGainLabel(r)}（四捨五入取整數元），第 1 排票價為 <strong>${zEval.frontPrice} 元</strong>。<br>
+              滿場總票房 ＝ ${revBreakdown} ＝ <strong>${fmtMoney(zEval.totalRevenue)}</strong>。
+            </div>
+          `;
+        } else {
+          // 國中版／進階版：一般寫法（無 LaTeX 原文），且進階版未結算前不顯示票房總額
+          const revenueLine = hideAdvRevenue
+            ? `單側票房 ＝ 各排（座位數 × 單價）加總 ＝ ${revBreakdown} ＝ <strong>？ 元（進階版隱藏即時總額，請自行手算或使用試算次數）</strong>`
+            : `單側票房 ＝ ${revBreakdown} ＝ <strong>${fmtMoney(zEval.singleSideRevenue)}</strong>` +
+              (mirror === 2
+                ? `<br><strong>對稱鏡像（×2）</strong>：一壘側與三壘側完全相同，雙側合計 <strong>${zEval.totalSeats} 席</strong>、佔用 <strong>${zEval.totalGrids} 格</strong>、票房 <strong>${fmtMoney(zEval.totalRevenue)}</strong>。`
+                : "");
+
+          box.innerHTML = `
+            <div class="formula-step">
+              <strong>步驟 1｜座位數（等差數列與等差級數）</strong><br>
+              首排座位 a₁ ＝ ${a1}，公差 d ＝ ${d}，排數 n ＝ ${n}：<br>
+              末排座位 aₙ ＝ ${a1} ＋ (${n} − 1) × ${d} ＝ <strong>${an} 席</strong><br>
+              單側總座位 Sₙ ＝ 排數 × (首排 ＋ 末排) ÷ 2 ＝ ${n} × (${a1} ＋ ${an}) ÷ 2 ＝ <strong>${zEval.singleSideSeats} 席</strong>
+            </div>
+            <div class="formula-step">
+              <strong>步驟 2｜走道格數（間隔問題：每滿 ${AISLE_INTERVAL} 席留 1 格）</strong><br>
+              第 k 排走道數 ＝ 座位數 ÷ ${AISLE_INTERVAL} 的商（無條件捨去小數）：${aisleBreakdown}<br>
+              單側走道總和 ＝ ${zEval.singleSideAisles} 格；單側佔用格子 ＝ ${zEval.singleSideSeats} ＋ ${zEval.singleSideAisles} ＝ <strong>${zEval.singleSideGrids} 格</strong>
+            </div>
+            <div class="formula-step">
+              <strong>步驟 3｜反向等比票價（金額四捨五入至整數元）</strong><br>
+              最後排基準 pₙ ＝ ${zoneDef.basePrice} 元，往前每排公比 r ＝ ${r.toFixed(2)}：<br>
+              最前排 p₁ ＝ 四捨五入(${zoneDef.basePrice} × ${r.toFixed(2)}^${n - 1}) ＝ <strong>${zEval.frontPrice} 元</strong>（上限 ${zoneDef.maxFrontPrice} 元）
+            </div>
+            <div class="formula-step">
+              <strong>步驟 4｜單區滿場總票房加總</strong><br>
+              ${revenueLine}
+            </div>
+          `;
+        }
+      }
+
+      // =========================================================
+      // 7. 完工結算與戰績複製
+      // =========================================================
+      let lastBattleReportText = "";
+
+      function openSettlement() {
+        const session = getSession(state.stadiumId);
+        const isElementary = state.difficulty === "elementary";
+        const isAdvanced = state.difficulty === "advanced";
+        const fullEval = evaluateStadium(state.stadiumId, state.difficulty, session.configs);
+
+        const summaryBox = document.getElementById("settleSummaryBox");
+        const gapBox = document.getElementById("optimalGapBox");
+        const listBox = document.getElementById("settleZonesList");
+        const closeBottomBtn = document.getElementById("btnCloseSettleBottom");
+        document.getElementById("copyFeedback").textContent = "";
+
+        if (!fullEval.isAllValid) {
+          summaryBox.innerHTML = `
+            <div class="alert-banner">
+              ⚠️ 建築尚未通過安全驗收！請先修正超出格子上限或票價上限的分區，再進行完工結算。
+            </div>
+          `;
+          gapBox.classList.add("hidden");
+          listBox.innerHTML = "";
+          lastBattleReportText = "";
+          closeBottomBtn.textContent = "返回修正違規";
+          document.getElementById("settleModal").classList.add("open");
+          return;
+        }
+
+        // 進階版正式結算：鎖定本局不再允許調整參數
+        if (isAdvanced) {
+          session.advSettled = true;
+          session.advCachedRevenue = fullEval.totalRevenue;
+          session.advCachedSeats = fullEval.totalSeats;
+          session.advNeedsRefresh = false;
+          closeBottomBtn.textContent = "查看鎖定配置";
+          renderAll();
+        } else {
+          closeBottomBtn.textContent = "繼續調整";
+        }
+
+        // 僅在正式通過驗收並完工結算時寫入最佳紀錄
+        const recResult = saveBestRecord(
+          state.stadiumId,
+          state.difficulty,
+          fullEval.totalRevenue,
+          fullEval.totalSeats
+        );
+
+        const newRecBadge = recResult.isNewRecord
+          ? `<div class="alert-banner ok" style="margin-bottom: 8px;">🎉 恭喜刷新本模式個人最高票房紀錄！</div>`
+          : "";
+
+        const diffShortName = DIFFICULTY_LABELS[state.difficulty].split("（")[0];
+
+        summaryBox.innerHTML = `
+          ${newRecBadge}
+          <div class="kv-row"><span class="kv-label">場地與難度</span><strong class="kv-val">${fullEval.stadium.shortName}｜${diffShortName}</strong></div>
+          <div class="kv-row"><span class="kv-label">單場滿場總票房</span><strong class="kv-val" style="color: var(--gold); font-size: 20px;">${fmtMoney(fullEval.totalRevenue)}</strong></div>
+          <div class="kv-row"><span class="kv-label">總座位數</span><strong class="kv-val">${fmtNum(fullEval.totalSeats)} 席（約現實 ${fmtNum(fullEval.totalSeats * SCALE_FACTOR)} 席）</strong></div>
+          <div class="kv-row"><span class="kv-label">空間使用率</span><strong class="kv-val">${fullEval.totalGrids} / ${fullEval.zoneBudget} 格（${Math.round((fullEval.totalGrids / fullEval.zoneBudget) * 100)}%）</strong></div>
+          <div class="kv-row"><span class="kv-label">個人最佳紀錄</span><strong class="kv-val" style="color: var(--accent);">${fmtMoney(recResult.best.revenue)}</strong></div>
+        `;
+
+        let optimalSummaryLine = "";
+        if (isAdvanced) {
+          const opt = solveMultiZoneOptimal(state.stadiumId, state.difficulty);
+          const diffMoney = Math.max(0, opt.maxRevenue - fullEval.totalRevenue);
+          const achievePct = opt.maxRevenue > 0
+            ? ((fullEval.totalRevenue / opt.maxRevenue) * 100).toFixed(1)
+            : "100.0";
+
+          const optRecipes = fullEval.activeZoneIds
+            .map((zId) => {
+              const c = opt.bestConfigs[zId];
+              return `${fullEval.stadium.zones[zId].name}(${c.rows}排/首${c.a1}/d=${c.d}/r=${c.ratio.toFixed(2)})`;
+            })
+            .join("、");
+
+          gapBox.classList.remove("hidden");
+          gapBox.innerHTML = `
+            <strong>🎯 進階版五區理論最佳解比對</strong>
+            <div class="kv-row"><span class="kv-label">五區理論最高票房</span><strong class="kv-val" style="color: var(--gold);">${fmtMoney(opt.maxRevenue)}</strong></div>
+            <div class="kv-row"><span class="kv-label">與最佳解差距</span><strong class="kv-val" style="color: ${diffMoney === 0 ? "var(--accent)" : "var(--danger)"};">${diffMoney === 0 ? "已達理論最高滿分！" : "-" + fmtMoney(diffMoney)}</strong></div>
+            <div class="kv-row"><span class="kv-label">最佳解達成率</span><strong class="kv-val">${achievePct}%</strong></div>
+            <div style="color: var(--text-muted);">參考最佳配置：${optRecipes}</div>
+          `;
+          optimalSummaryLine = `\n🎯 五區理論最佳解：${fmtMoney(opt.maxRevenue)}（達成率 ${achievePct}%）`;
+        } else {
+          gapBox.classList.add("hidden");
+        }
+
+        // 各區明細卡片（國小版絕不出現公差／公比／等差／等比）
+        listBox.innerHTML = "";
+        const zoneLinesForCopy = [];
+        fullEval.activeZoneIds.forEach((zId) => {
+          const zr = fullEval.zoneResults[zId];
+          const card = document.createElement("div");
+          card.className = "zone-result-card";
+
+          const seatRuleText = isElementary
+            ? `${zr.cfg.rows} 排｜首排 ${zr.cfg.a1} 席、末排 ${zr.lastRowSeats} 席（每排多 ${zr.cfg.d} 個）`
+            : `${zr.cfg.rows} 排｜首排 ${zr.cfg.a1} 席、末排 ${zr.lastRowSeats} 席（公差 ${zr.cfg.d}）`;
+
+          const priceRuleText = isElementary
+            ? `${formatRatioGainLabel(zr.cfg.ratio)}（前排 ${fmtMoney(zr.frontPrice)} / 後排 ${fmtMoney(zr.backPrice)}）`
+            : `公比 ${zr.cfg.ratio.toFixed(2)} 倍（前排 ${fmtMoney(zr.frontPrice)} / 後排 ${fmtMoney(zr.backPrice)}）`;
+
+          card.innerHTML = `
+            <div style="font-weight: 800; color: var(--primary);">${zr.zoneDef.name}</div>
+            <div class="kv-row"><span class="kv-label">座位規律</span><span class="kv-val">${seatRuleText}</span></div>
+            <div class="kv-row"><span class="kv-label">${isElementary ? "每排貴幾成" : "票價倍率"}</span><span class="kv-val">${priceRuleText}</span></div>
+            <div class="kv-row"><span class="kv-label">座位與走道</span><span class="kv-val">${zr.totalSeats} 席 ＋ ${zr.totalAisles} 格走道 ＝ ${zr.totalGrids}/${zr.zoneDef.maxGrids} 格</span></div>
+            <div class="kv-row"><span class="kv-label">該區滿場票房</span><strong class="kv-val" style="color: var(--gold);">${fmtMoney(zr.totalRevenue)}</strong></div>
+          `;
+          listBox.appendChild(card);
+
+          if (isElementary) {
+            zoneLinesForCopy.push(
+              `・${zr.zoneDef.name}：${zr.totalSeats}席（${zr.totalGrids}格，每排多${zr.cfg.d}個、${formatRatioGainLabel(zr.cfg.ratio)}）→ ${fmtMoney(zr.totalRevenue)}`
+            );
+          } else {
+            zoneLinesForCopy.push(
+              `・${zr.zoneDef.name}：${zr.totalSeats}席（${zr.totalGrids}格，d=${zr.cfg.d}，r=${zr.cfg.ratio.toFixed(2)}）→ ${fmtMoney(zr.totalRevenue)}`
+            );
+          }
+        });
+
+        lastBattleReportText =
+          `🏟️《巨蛋建築師》完工戰績\n` +
+          `場地：${fullEval.stadium.shortName}｜${diffShortName}\n` +
+          `💰 滿場總票房：${fmtMoney(fullEval.totalRevenue)}\n` +
+          `💺 總座位數：${fmtNum(fullEval.totalSeats)} 席（空間 ${fullEval.totalGrids}/${fullEval.zoneBudget} 格）` +
+          `${optimalSummaryLine}\n` +
+          `📊 各區明細：\n${zoneLinesForCopy.join("\n")}`;
+
+        document.getElementById("settleModal").classList.add("open");
+      }
+
+      function copyBattleReport() {
+        const fb = document.getElementById("copyFeedback");
+        if (!lastBattleReportText) {
+          fb.textContent = "目前無可複製的有效戰績。";
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(lastBattleReportText)
+            .then(() => {
+              fb.textContent = "✅ 已複製戰績到剪貼簿！";
+            })
+            .catch(() => fallbackCopy(lastBattleReportText, fb));
+        } else {
+          fallbackCopy(lastBattleReportText, fb);
+        }
+      }
+
+      function fallbackCopy(text, fbEl) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          fbEl.textContent = "✅ 已複製戰績到剪貼簿！";
+        } catch (e) {
+          fbEl.textContent = "⚠️ 瀏覽器阻擋自動複製，請手動選取文字複製。";
+        }
+        document.body.removeChild(ta);
+      }
+
+      // =========================================================
+      // 8. 綁定事件監聽器
+      // =========================================================
+      function canEditCurrentZone() {
+        const session = getSession(state.stadiumId);
+        return !(state.difficulty === "advanced" && session.advSettled);
+      }
+
+      function bindEvents() {
+        document.getElementById("btnStadiumDome").addEventListener("click", () => {
+          state.stadiumId = "dome";
+          const activeIds = DIFFICULTY_ZONES[state.difficulty];
+          if (!activeIds.includes(state.activeZoneId)) {
+            state.activeZoneId = activeIds[0];
+          }
+          renderAll();
+        });
+        document.getElementById("btnStadiumOutdoor").addEventListener("click", () => {
+          state.stadiumId = "outdoor";
+          const activeIds = DIFFICULTY_ZONES[state.difficulty];
+          if (!activeIds.includes(state.activeZoneId)) {
+            state.activeZoneId = activeIds[0];
+          }
+          renderAll();
+        });
+
+        // 切換難度不重置進階版試算次數或結算鎖定
+        document.getElementById("btnDiffElem").addEventListener("click", () => {
+          state.difficulty = "elementary";
+          state.activeZoneId = "home";
+          renderAll();
+        });
+        document.getElementById("btnDiffJunior").addEventListener("click", () => {
+          state.difficulty = "junior";
+          if (!DIFFICULTY_ZONES.junior.includes(state.activeZoneId)) {
+            state.activeZoneId = "home";
+          }
+          renderAll();
+        });
+        document.getElementById("btnDiffAdv").addEventListener("click", () => {
+          state.difficulty = "advanced";
+          renderAll();
+        });
+
+        // 排數加減
+        document.getElementById("btnRowsMinus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const zDef = STADIUMS[state.stadiumId].zones[state.activeZoneId];
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.rows > zDef.minRows) {
+            cfg.rows--;
+            onConfigChanged();
+          }
+        });
+        document.getElementById("btnRowsPlus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const zDef = STADIUMS[state.stadiumId].zones[state.activeZoneId];
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.rows < zDef.maxRows) {
+            cfg.rows++;
+            onConfigChanged();
+          }
+        });
+
+        // 首排座位加減
+        document.getElementById("btnA1Minus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const zDef = STADIUMS[state.stadiumId].zones[state.activeZoneId];
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.a1 > zDef.minA1) {
+            cfg.a1--;
+            onConfigChanged();
+          }
+        });
+        document.getElementById("btnA1Plus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const zDef = STADIUMS[state.stadiumId].zones[state.activeZoneId];
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.a1 < zDef.maxA1) {
+            cfg.a1++;
+            onConfigChanged();
+          }
+        });
+
+        // 公差加減
+        document.getElementById("btnDiffMinus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const zDef = STADIUMS[state.stadiumId].zones[state.activeZoneId];
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.d > zDef.minD) {
+            cfg.d--;
+            onConfigChanged();
+          }
+        });
+        document.getElementById("btnDiffPlus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const zDef = STADIUMS[state.stadiumId].zones[state.activeZoneId];
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.d < zDef.maxD) {
+            cfg.d++;
+            onConfigChanged();
+          }
+        });
+
+        // 倍率加減（步進 0.01）
+        document.getElementById("btnRatioMinus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.ratio > 1.05) {
+            cfg.ratio = Number((cfg.ratio - 0.01).toFixed(2));
+            onConfigChanged();
+          }
+        });
+        document.getElementById("btnRatioPlus").addEventListener("click", () => {
+          if (!canEditCurrentZone()) return;
+          const cfg = getSession(state.stadiumId).configs[state.activeZoneId];
+          if (cfg.ratio < 1.20) {
+            cfg.ratio = Number((cfg.ratio + 0.01).toFixed(2));
+            onConfigChanged();
+          }
+        });
+
+        // 倍率快捷鍵
+        document.querySelectorAll(".ratio-preset").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!canEditCurrentZone()) return;
+            const val = Number(btn.getAttribute("data-ratio"));
+            getSession(state.stadiumId).configs[state.activeZoneId].ratio = Number(val.toFixed(2));
+            onConfigChanged();
+          });
+        });
+
+        // 進階版試算按鈕
+        document.getElementById("btnTriggerPreview").addEventListener("click", () => {
+          const session = getSession(state.stadiumId);
+          if (session.advPreviewsRemaining <= 0 || session.advSettled) return;
+          session.advPreviewsRemaining--;
+          const ev = evaluateStadium(state.stadiumId, state.difficulty, session.configs);
+          session.advCachedRevenue = ev.totalRevenue;
+          session.advCachedSeats = ev.totalSeats;
+          session.advNeedsRefresh = false;
+          renderAll();
+        });
+
+        // 開啟新局與結算
+        document.getElementById("btnResetZone").addEventListener("click", () => {
+          startNewRound();
+        });
+        document.getElementById("btnSettle").addEventListener("click", openSettlement);
+
+        // 規則彈窗開關
+        const rulesModal = document.getElementById("rulesModal");
+        document.getElementById("btnOpenRules").addEventListener("click", () => {
+          rulesModal.classList.add("open");
+        });
+        document.getElementById("btnCloseRulesTop").addEventListener("click", () => {
+          rulesModal.classList.remove("open");
+        });
+        document.getElementById("btnCloseRulesBottom").addEventListener("click", () => {
+          rulesModal.classList.remove("open");
+        });
+
+        // 結算彈窗開關與複製
+        const settleModal = document.getElementById("settleModal");
+        document.getElementById("btnCloseSettleTop").addEventListener("click", () => {
+          settleModal.classList.remove("open");
+        });
+        document.getElementById("btnCloseSettleBottom").addEventListener("click", () => {
+          settleModal.classList.remove("open");
+        });
+        document.getElementById("btnCopyReport").addEventListener("click", copyBattleReport);
+      }
+
+      // =========================================================
+      // 9. 隱藏自動化驗收測試 (?test=max 與 ?test=small)
+      // =========================================================
+      function verifySingleZoneExtremes(zoneDef) {
+        const opt = solveSingleZoneBest(zoneDef);
+        let bestR105 = 0;
+        let bestR120 = 0;
+        let bestD0 = 0;
+        let bestDMax = 0;
+
+        for (let rows = zoneDef.minRows; rows <= zoneDef.maxRows; rows++) {
+          for (let a1 = zoneDef.minA1; a1 <= zoneDef.maxA1; a1++) {
+            for (let d = zoneDef.minD; d <= zoneDef.maxD; d++) {
+              for (let rInt = 105; rInt <= 120; rInt++) {
+                const ratio = Number((rInt / 100).toFixed(2));
+                const ev = evaluateZone(zoneDef, { rows, a1, d, ratio });
+                if (!ev.isValid) continue;
+                if (ratio === 1.05 && ev.totalRevenue > bestR105) bestR105 = ev.totalRevenue;
+                if (ratio === 1.20 && ev.totalRevenue > bestR120) bestR120 = ev.totalRevenue;
+                if (d === 0 && ev.totalRevenue > bestD0) bestD0 = ev.totalRevenue;
+                if (d === zoneDef.maxD && ev.totalRevenue > bestDMax) bestDMax = ev.totalRevenue;
+              }
+            }
+          }
+        }
+
+        const passRatio = opt.cfg.ratio > 1.05 && opt.cfg.ratio < 1.20;
+        const passDiff = opt.cfg.d > 0 && opt.cfg.d < zoneDef.maxD;
+        const passStrict =
+          opt.totalRevenue > bestR105 &&
+          opt.totalRevenue > bestR120 &&
+          opt.totalRevenue > bestD0 &&
+          opt.totalRevenue > bestDMax;
+
+        return {
+          opt,
+          bestR105,
+          bestR120,
+          bestD0,
+          bestDMax,
+          passed: passRatio && passDiff && passStrict
+        };
+      }
+
+      function runHiddenTestSuite() {
+        const banner = document.getElementById("testSuiteBanner");
+        if (!testMode) return;
+
+        if (testMode === "max") {
+          banner.classList.remove("hidden");
+          const lines = [];
+          let allPassed = true;
+
+          ["dome", "outdoor"].forEach((sId) => {
+            const st = STADIUMS[sId];
+            lines.push(`<strong>【${st.shortName} 全 5 區防極端解驗證】</strong>`);
+            Object.keys(st.zones).forEach((zId) => {
+              const res = verifySingleZoneExtremes(st.zones[zId]);
+              if (!res.passed) allPassed = false;
+              const o = res.opt;
+              lines.push(
+                `${res.passed ? "✅" : "❌"} ${st.zones[zId].name}：最佳 ${fmtMoney(o.totalRevenue)}（${o.cfg.rows}排/首${o.cfg.a1}/d=${o.cfg.d}/r=${o.cfg.ratio.toFixed(2)}）＞ [r1.05:${fmtMoney(res.bestR105)}, r1.20:${fmtMoney(res.bestR120)}, d=0:${fmtMoney(res.bestD0)}, d=${st.zones[zId].maxD}:${fmtMoney(res.bestDMax)}]`
+              );
+            });
+
+            // 檢查三種難度的預設配置是否落在最佳解的 60% ~ 75% 之間
+            const defCfgs = cloneDefaultConfigs(sId);
+            ["elementary", "junior", "advanced"].forEach((diff) => {
+              const defEv = evaluateStadium(sId, diff, defCfgs);
+              const optEv = solveMultiZoneOptimal(sId, diff);
+              const pct = (defEv.totalRevenue / optEv.maxRevenue) * 100;
+              const inTargetBand = defEv.isAllValid && pct >= 60 && pct <= 75;
+              if (!inTargetBand) allPassed = false;
+              lines.push(
+                `${inTargetBand ? "✅" : "❌"} ${st.shortName} ${DIFFICULTY_LABELS[diff].split("（")[0]}預設留洞率：${fmtMoney(defEv.totalRevenue)} / ${fmtMoney(optEv.maxRevenue)} ＝ <strong>${pct.toFixed(1)}%</strong>（目標 60%–75%）`
+              );
+            });
+          });
+
+          banner.innerHTML =
+            `<strong>🧪 [?test=max] 雙球場全 10 區防極端解＋預設留洞率（60–75%）驗收：${allPassed ? "ALL PASS ✅" : "FAIL ❌"}</strong>` +
+            lines.map((l) => `<div>${l}</div>`).join("");
+        } else if (testMode === "small") {
+          banner.classList.remove("hidden");
+          const forbidden = ["等差", "等比", "公差", "公比", "級數"];
+
+          // 暫時執行結算以產生戰績文字，再關閉彈窗並檢查所有文字
+          openSettlement();
+          document.getElementById("settleModal").classList.remove("open");
+
+          const bodyText = document.querySelector(".app-shell").innerText.replace(banner.innerText, "");
+          const rulesText = document.getElementById("rulesModalBody").innerText;
+          const settleText = document.getElementById("settleModal").innerText;
+          const combined = bodyText + "\n" + rulesText + "\n" + settleText + "\n" + lastBattleReportText;
+
+          const found = forbidden.filter((w) => combined.includes(w));
+
+          banner.innerHTML = `
+            <strong>🧪 [?test=small] 國小版單區與無術語驗收（含主畫面/規則頁/結算/戰績）：${found.length === 0 ? "PASS ✅" : "FAIL ❌"}</strong>
+            <div>目前模式：${DIFFICULTY_LABELS[state.difficulty]}</div>
+            <div>國中專有名詞殘留檢查：${found.length === 0 ? "0 個（完全符合國小規律與間隔教學）" : "發現：" + found.join("、")}</div>
+          `;
+        }
+      }
+
+      // 啟動初始化
+      bindEvents();
+      startNewRound();
+      runHiddenTestSuite();
+    })();
+  </script>
+</body>
+</html>
